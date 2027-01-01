@@ -1,0 +1,7 @@
+server/tradesim/data/raw/*
+server/tradesim/*.db
+server/tradesim/*.db-shm
+server/tradesim/*.db-wal
+server/tradesim/__pycache__/
+server/tradesim/data/ticks/*
+tradesim_godot/.godot/

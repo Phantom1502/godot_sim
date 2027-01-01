@@ -1,0 +1,10 @@
+{
+  "name": "Linh (22 tuổi)",
+  "goal": 100,
+  "choices": [
+    {"id": "chao",  "text": "Chào hỏi, hỏi thăm một ngày của Linh", "reply": "Cũng ổn. Bạn thì sao, lại dán mắt vào chart à?", "affection": 3,  "cost": 0,     "minutes": 10, "need": 0},
+    {"id": "khoe",  "text": "Khoe mấy lệnh vừa vào",               "reply": "Ừm... mình không rành mấy cái đó lắm.",        "affection": -2, "cost": 0,     "minutes": 15, "need": 0},
+    {"id": "nau",   "text": "Rủ nấu cơm chung (2 USD)",             "reply": "Được đó, mình rửa rau, bạn nấu nhé.",          "affection": 8,  "cost": 2000,  "minutes": 60, "need": 6},
+    {"id": "choi",  "text": "Mời đi ăn tối (15 USD)",               "reply": "Hôm nay hào phóng ghê. Đi thôi!",              "affection": 15, "cost": 15000, "minutes": 120, "need": 25}
+  ]
+}
