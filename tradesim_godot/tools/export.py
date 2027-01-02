@@ -47,9 +47,6 @@ def main():
         out = a.out / f"{log.stem}.npz"
         if out.exists():
             continue
-        with open(log, encoding="utf-8") as f:
-            if '"agent":true' in f.readline():        # không train lại trên ván do model chơi
-                continue
         tmp = (a.out / f"_{log.stem}").resolve()
         shutil.rmtree(tmp, ignore_errors=True)
         subprocess.run([a.godot, "--path", str(project), "--", f"--replay={log.resolve()}",

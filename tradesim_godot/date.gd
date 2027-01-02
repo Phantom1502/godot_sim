@@ -5,6 +5,7 @@ const BACK := Rect2(1150, 16, 110, 32)
 
 var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://dialog.json"))
 var affection := 0
+var idle_days := 0
 var used := {}                    # mỗi lựa chọn một lần mỗi ngày
 var waiting := false              # đang chờ server trừ tiền
 var line := "..."
@@ -40,7 +41,17 @@ func refuse() -> void:
 	waiting = false
 	queue_redraw()
 
+func mood_of(c: Dictionary) -> float:     # thiện cảm thấp thì khó được mood
+	var value := float(c.get("mood", 0))
+	for tier in c.get("mood_tiers", []):
+		if affection >= int(tier[0]):
+			value = float(tier[1])
+	return value
+
 func new_day() -> void:
+	idle_days = 0 if used else idle_days + 1     # bỏ bê: giảm thiện cảm, không trừ mood
+	if idle_days >= int(data.get("neglect_days", 2)):
+		affection = maxi(affection - int(data.get("neglect_decay", 2)), 0)
 	used.clear()
 	queue_redraw()
 

@@ -1,0 +1,23 @@
+{
+  "game":  {"balance": 300000, "daily_cost": 5000, "max_missed": 3},
+  "body":  {"mood_tau_h": 4, "hunger_per_h": 4.5, "stamina_idle_per_h": 5.5, "hungry_at": 65, "starving_at": 85, "exhausted_at": 20,
+            "health_hungry_per_h": -1.5, "health_starve_per_h": -4, "health_recover_per_h": 0.5},
+  "mood_caps": {"food": 12, "sleep": 7, "social": 20, "trading": 8, "shop": 10},
+  "eat":   {"hungry_from": 50, "full_below": 30, "full_penalty": -5, "boring_from": 3, "boring_penalty": -2},
+  "meals": {
+    "noodles": {"label": "Mì gói", "cost": 2000, "minutes": 15, "hunger": -35, "mood": 2, "cap": 3, "health": 0, "stamina": 0, "boring": true, "buff": false},
+    "rice":    {"label": "Cơm bình dân", "cost": 5000, "minutes": 30, "hunger": -75, "mood": 4, "cap": 8, "health": 0.5, "stamina": 2, "boring": false, "buff": false},
+    "feast":   {"label": "Ăn ngon", "cost": 15000, "minutes": 60, "hunger": -100, "mood": 8, "cap": 12, "health": 2, "stamina": 5, "boring": false, "buff": true}
+  },
+  "sleep_when_below": 0.5,
+  "sleeps": {
+    "nap":   {"label": "Chợp mắt (1 giờ)", "minutes": 60, "stamina_frac": 0.22, "mood": 2, "health": 0, "buff": false},
+    "sleep": {"label": "Ngủ đủ (7 giờ)", "minutes": 420, "stamina_frac": 1.0, "mood": 5, "health": 2, "buff": true}
+  },
+  "states": {"healthy": 1.5, "well_rested": 1.5, "good_meal": 1.5, "buff_hours": 6, "hungry": -5, "starving": -10, "exhausted": -4,
+             "weak_per_point": 0.2, "money_worry_max": 8, "reserve_days_ok": 7, "stress_from": 0.02, "stress": -3},
+  "collapse": {"hours": 6, "mood": -12, "health": -3, "rate": -3, "debuff_hours": 6},
+  "stopout":  {"mood": -25, "rate": -6, "debuff_hours": 8},
+  "trading":  {"win": [[0, 2], [0.005, 5], [0.02, 8]], "loss": [[0, -2], [0.005, -5], [0.02, -10]]},
+  "quality":  {"health": 0.35, "mood": 0.35, "fed": 0.15, "rested": 0.15}
+}

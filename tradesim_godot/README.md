@@ -10,5 +10,5 @@ Replay (log nằm trong user://replays/, đường dẫn được in khi bắt �
     godot --path . -- --replay=last --speed=8                       # xem lại ván gần nhất
 
 Tùy chọn: `-- --seed=7` (cố định đoạn dữ liệu), `--shot=anh.png` (chụp ở frame 48, cần có renderer).
-Chi phí ngày, số lần được nhịn: daily_cost, max_missed đầu main.gd (được lưu vào log).
+Mọi số cân bằng (vốn, chi phí ngày, món ăn, ngủ, mood, trạng thái): server game_config.json; thoại và thiện cảm: dialog.json. Cả hai được lưu vào log.
 main.gd: đồng hồ, server, log. mt5.gd: vẽ và nhận chuột.

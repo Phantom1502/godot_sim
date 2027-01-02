@@ -1,10 +1,102 @@
 {
-  "name": "Linh (22 tuổi)",
-  "goal": 100,
-  "choices": [
-    {"id": "chao",  "text": "Chào hỏi, hỏi thăm một ngày của Linh", "reply": "Cũng ổn. Bạn thì sao, lại dán mắt vào chart à?", "affection": 3,  "cost": 0,     "minutes": 10, "need": 0},
-    {"id": "khoe",  "text": "Khoe mấy lệnh vừa vào",               "reply": "Ừm... mình không rành mấy cái đó lắm.",        "affection": -2, "cost": 0,     "minutes": 15, "need": 0},
-    {"id": "nau",   "text": "Rủ nấu cơm chung (2 USD)",             "reply": "Được đó, mình rửa rau, bạn nấu nhé.",          "affection": 8,  "cost": 2000,  "minutes": 60, "need": 6},
-    {"id": "choi",  "text": "Mời đi ăn tối (15 USD)",               "reply": "Hôm nay hào phóng ghê. Đi thôi!",              "affection": 15, "cost": 15000, "minutes": 120, "need": 25}
-  ]
+ "name": "Linh (22 tuổi)",
+ "goal": 100,
+ "choices": [
+  {
+   "id": "chao",
+   "text": "Chào hỏi, hỏi thăm một ngày của Linh",
+   "reply": "Cũng ổn. Bạn thì sao, lại dán mắt vào chart à?",
+   "affection": 3,
+   "cost": 0,
+   "minutes": 10,
+   "need": 0,
+   "stamina": -2,
+   "hunger": 0,
+   "mood_tiers": [
+    [
+     0,
+     1
+    ],
+    [
+     25,
+     2
+    ],
+    [
+     60,
+     3
+    ]
+   ]
+  },
+  {
+   "id": "khoe",
+   "text": "Khoe mấy lệnh vừa vào",
+   "reply": "Ừm... mình không rành mấy cái đó lắm.",
+   "affection": -2,
+   "cost": 0,
+   "minutes": 15,
+   "need": 0,
+   "mood": -2,
+   "stamina": -2,
+   "hunger": 0
+  },
+  {
+   "id": "nau",
+   "text": "Rủ nấu cơm chung (2 USD)",
+   "reply": "Được đó, mình rửa rau, bạn nấu nhé.",
+   "affection": 8,
+   "cost": 2000,
+   "minutes": 60,
+   "need": 6,
+   "stamina": -5,
+   "hunger": -45,
+   "mode": {
+    "id": "afterglow_linh",
+    "label": "Ấm áp với Linh",
+    "rate": 2.5,
+    "duration_ms": 14400000,
+    "source": "social"
+   },
+   "mood_tiers": [
+    [
+     0,
+     5
+    ],
+    [
+     25,
+     8
+    ]
+   ]
+  },
+  {
+   "id": "choi",
+   "text": "Mời đi ăn tối (15 USD)",
+   "reply": "Hôm nay hào phóng ghê. Đi thôi!",
+   "affection": 15,
+   "cost": 15000,
+   "minutes": 120,
+   "need": 25,
+   "stamina": -6,
+   "hunger": -85,
+   "mode": {
+    "id": "afterglow_linh",
+    "label": "Ấm áp với Linh",
+    "rate": 4.0,
+    "duration_ms": 21600000,
+    "source": "social"
+   },
+   "mood_tiers": [
+    [
+     0,
+     10
+    ],
+    [
+     60,
+     12
+    ]
+   ]
+  }
+ ],
+ "neglect_days": 2,
+ "neglect_decay": 2,
+ "refuse_mood": -5
 }

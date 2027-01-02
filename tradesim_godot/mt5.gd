@@ -3,6 +3,8 @@ extends Node2D
 
 const BARS := 90
 const ONE := Vector2(8, 52)       # góc panel one-click
+const EAT := Rect2(770, 2, 80, 20)
+const SLEEP := Rect2(860, 2, 80, 20)
 const SKIP := Rect2(1190, 2, 82, 20)
 const ROOM := Rect2(1070, 2, 110, 20)
 const REPLAY := Rect2(950, 2, 110, 20)
@@ -71,6 +73,10 @@ func mouse(kind: String, p: Vector2) -> String:
 		held = 0
 	if kind != "d":
 		return ""
+	if EAT.has_point(p):
+		return "eat_menu"
+	if SLEEP.has_point(p):
+		return "sleep_menu"
 	if SKIP.has_point(p):
 		return "skip"
 	if ROOM.has_point(p):
@@ -101,6 +107,10 @@ func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color.BLACK)
 	draw_rect(Rect2(0, 0, 1280, 24), Color("2b2b2b"))
 	_text("MetaTrader 5  XAUUSD   " + Time.get_datetime_string_from_unix_time(t / 1000, true), 8, 17)
+	draw_rect(EAT, Color("444444"))
+	_text("Ăn", EAT.position.x + 30, 17)
+	draw_rect(SLEEP, Color("444444"))
+	_text("Ngủ", SLEEP.position.x + 26, 17)
 	draw_rect(SKIP, Color("444444"))
 	_text(">> 1 giờ", SKIP.position.x + 14, 17)
 	draw_rect(ROOM, Color("444444"))
@@ -169,8 +179,6 @@ func _account() -> void:
 		acc.balance / 1000.0, equity / 1000.0, (equity - acc.margin) / 1000.0], 16, 628, 16)
 	_text("Ngày: %d    Nhịn đói: %d" % [days, missed], 16, 658)
 	_text(message, 16, 696, 16)
-	for i in summary.size():
-		_text(summary[i], 760, 622 + i * 20)
 
 func _text(s: String, x: float, y: float, size := 14) -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(x, y), s, HORIZONTAL_ALIGNMENT_LEFT, -1, size)

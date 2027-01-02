@@ -9,3 +9,4 @@ tradesim_godot/check_clicks.png
 tradesim_godot/dataset/*
 tradesim_godot/model.pt
 tradesim_godot/tools/__pycache__/
+tradesim_godot/*.gd.uid

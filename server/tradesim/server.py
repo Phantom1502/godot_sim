@@ -6,17 +6,20 @@ from market import Market
 
 def make_handler(engine):
     async def handler(ws):
-        async for raw in ws:
-            try:
-                msg = json.loads(raw)
-            except ValueError:
-                msg = None
-            try:
-                res = engine.handle(msg)
-            except Exception:
-                logging.exception("lỗi xử lý request")
-                res = {"ok": False, "error": "server_error"}
-            await ws.send(json.dumps(res, separators=(",", ":")))
+        try:
+            async for raw in ws:
+                try:
+                    msg = json.loads(raw)
+                except ValueError:
+                    msg = None
+                try:
+                    res = engine.handle(msg)
+                except Exception:
+                    logging.exception("lỗi xử lý request")
+                    res = {"ok": False, "error": "server_error"}
+                await ws.send(json.dumps(res, separators=(",", ":")))
+        except websockets.ConnectionClosed:
+            pass
     return handler
 
 
