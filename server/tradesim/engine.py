@@ -136,6 +136,10 @@ class Engine:
 
         stale = t - int(self.m.ts[self.m.last_index(t)]) > cfg["stale_ms"]
         stopped = any(e["type"] == "stopout" for e in events)
+        res["market_open"] = not stale
+        if stale:                                          # giờ mở lại, 0 nếu hết dữ liệu
+            k = self.m.last_index(t) + 1
+            res["next_open"] = int(self.m.ts[k]) if k < len(self.m.ts) else 0
         if cmd in ("order", "close"):
             if stale:
                 res.update(ok=False, error="market_closed")

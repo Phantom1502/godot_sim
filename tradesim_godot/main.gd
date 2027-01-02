@@ -36,6 +36,10 @@ var frames_file: FileAccess
 var samples_file: FileAccess
 var capturing := false
 var captured := -1
+var agent: WebSocketPeer          # --agent: model điều khiển thay chuột thật
+var agent_frame := -1
+var agent_held := 0
+var closed_shown := false         # đã báo cho đợt đóng cửa này
 var replay := {}                  # frame -> events
 var replay_head := {}
 var replay_end := {}
@@ -65,6 +69,10 @@ func _ready() -> void:
 	Engine.max_physics_steps_per_frame = 32
 	if args.has("export") and replay_head:
 		_open_export(args.export)
+	if args.has("agent"):
+		agent = WebSocketPeer.new()
+		agent.outbound_buffer_size = 1 << 23
+		agent.connect_to_url("ws://127.0.0.1:8766")
 	ws.inbound_buffer_size = 1 << 23
 	ws.connect_to_url(URL)
 
@@ -151,7 +159,7 @@ func _input(event: InputEvent) -> void:
 			picker.current_dir = "user://replays"
 			picker.popup_centered(Vector2i(800, 500))
 		return
-	if replay_head:
+	if replay_head or agent:
 		return
 	if event is InputEventMouseMotion:
 		pending.append(["m", int(p.x), int(p.y)])
@@ -173,6 +181,9 @@ func _physics_process(_delta: float) -> void:
 		return
 	if out_dir and captured != frame and (replay.has(frame + 1) or (frame + 1) % 24 == 0):
 		_capture()                # ảnh TRƯỚC khi áp action của frame kế
+		return
+	if agent and not replay_head and agent_frame != frame:
+		_ask_agent()
 		return
 	frame += 1
 	var events: Array = replay.get(frame, []) if replay_head else pending
@@ -240,6 +251,42 @@ func _capture() -> void:
 	samples_file.store_line(JSON.stringify({"f": frame + 1, "t": t,
 		"cursor": [int(c.x), int(c.y)], "ev": replay.get(frame + 1, [])}))
 	captured = frame
+	capturing = false
+
+func _ask_agent() -> void:
+	capturing = true
+	while agent.get_ready_state() == WebSocketPeer.STATE_CONNECTING:
+		await get_tree().process_frame
+		agent.poll()
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.convert(Image.FORMAT_RGB8)
+	img.resize(640, 360, Image.INTERPOLATE_BILINEAR)
+	var c: Vector2 = room.cursor if room.visible else ui.cursor
+	var head := PackedByteArray()
+	head.resize(12)
+	head.encode_s32(0, int(c.x))
+	head.encode_s32(4, int(c.y))
+	head.encode_s32(8, agent_held)
+	agent.send(head + img.get_data())
+	while agent.get_available_packet_count() == 0:
+		await get_tree().process_frame
+		agent.poll()
+		if agent.get_ready_state() != WebSocketPeer.STATE_OPEN:
+			_finish("Mất kết nối agent")
+			return
+	var a: Dictionary = JSON.parse_string(agent.get_packet().get_string_from_utf8())
+	var x := clampi(int(c.x) + int(a.dx), 0, 1279)
+	var y := clampi(int(c.y) + int(a.dy), 0, 719)
+	if int(a.dx) or int(a.dy):
+		pending.append(["m", x, y])
+	if a.press:
+		pending.append(["d", x, y])
+		agent_held = 1
+	if a.release:
+		pending.append(["u", x, y])
+		agent_held = 0
+	agent_frame = frame
 	capturing = false
 
 func _snapshot() -> Dictionary:
@@ -329,6 +376,15 @@ func _on_response(res: Dictionary) -> void:
 		if ui.days <= replay_reports.size() and int(r.end_equity) != int(replay_reports[ui.days - 1].end_equity):
 			_finish("REPLAY MISMATCH ở ngày %d" % ui.days)
 			return
+	if res.get("market_open", true):
+		closed_shown = false
+	elif not closed_shown and not popup.visible and int(res.next_open) - t > 2 * 3600000:
+		closed_shown = true      # nghỉ ngắn hằng ngày thì không hiện hộp
+		if replay_head.is_empty() or int(replay_head.v) >= 4:
+			ui.held = 0
+			popup.open(["THỊ TRƯỜNG ĐÓNG CỬA",
+				"Mở lại: " + Time.get_datetime_string_from_unix_time(int(res.next_open) / 1000, true),
+				"Chưa vào hay đóng lệnh được."])
 	ui.queue_redraw()
 	if acc.blown and acc.lot == 0:
 		_finish("GAME OVER: cháy tài khoản")
@@ -345,8 +401,9 @@ func _open_log(res: Dictionary) -> void:
 	DirAccess.make_dir_recursive_absolute("user://replays")
 	var path := "user://replays/%s_%03d.jsonl" % [Time.get_datetime_string_from_system().replace(":", "-"), Time.get_ticks_msec() % 1000]
 	log_file = FileAccess.open(path, FileAccess.WRITE)
-	_log({"v": 3, "seed": int(res.seed), "t0": t, "data_id": res.data_id, "config": res.config,
-		"daily_cost": daily_cost, "max_missed": max_missed, "dialog": room.data})
+	_log({"v": 4, "seed": int(res.seed), "t0": t, "data_id": res.data_id, "config": res.config,
+		"daily_cost": daily_cost, "max_missed": max_missed, "dialog": room.data,
+		"agent": agent != null})
 	print("log: ", ProjectSettings.globalize_path(path))
 
 func _log(d: Dictionary) -> void:
